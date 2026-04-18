@@ -1,0 +1,5 @@
+docs/
+.atl/
+coverage.out
+coverage_all.out
+coverage.html

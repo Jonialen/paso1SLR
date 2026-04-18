@@ -1,8 +1,7 @@
 # Calculadora de CERRADURA LR(0)
 
-Implementacion de la funcion **CERRADURA** (Closure) para items LR(0), correspondiente al **Problema 2** de la Actividad Practica: Primer paso para gramatica SLR.
-
-**Curso:** Diseno de Lenguajes de Programacion — UVG, 2026
+video: https://youtu.be/MqNj1e0mJjY
+repo: https://github.com/Jonialen/paso1SLR
 
 ## Estructura del proyecto
 
@@ -147,4 +146,3 @@ CERRADURA(I):
 ```
 
 La implementacion usa un **indice que avanza** mientras el slice crece (worklist pattern), lo que garantiza que cada item nuevo se procesa exactamente una vez.
-
