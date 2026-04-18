@@ -1,0 +1,321 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>lr0: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">github.com/jonialen/paso1SLR/lr0/closure.go (100.0%)</option>
+				
+				<option value="file1">github.com/jonialen/paso1SLR/lr0/item.go (89.1%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">not covered</span>
+				<span class="cov8">covered</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">// Package lr0 — algoritmo de cerradura LR(0).
+package lr0
+
+import (
+        "fmt"
+
+        "github.com/jonialen/paso1SLR/grammar"
+)
+
+// Closure calcula la cerradura LR(0) del conjunto de items inicial.
+// Retorna el conjunto resultante y un trace con la razon de cada item.
+func Closure(initial []Item, g *grammar.Grammar) ([]Item, []TraceEntry) <span class="cov8" title="1">{
+        result := make([]Item, 0)
+        trace := make([]TraceEntry, 0)
+
+        // Sembrar los items iniciales.
+        for _, item := range initial </span><span class="cov8" title="1">{
+                if !containsItem(result, item) </span><span class="cov8" title="1">{
+                        result = append(result, item)
+                        trace = append(trace, TraceEntry{Item: item, Reason: "ítem inicial"})
+                }</span>
+        }
+
+        // Expandir hasta que no haya cambios.
+        // Se usa indice en lugar de range para poder iterar sobre elementos nuevos.
+        <span class="cov8" title="1">i := 0
+        for i &lt; len(result) </span><span class="cov8" title="1">{
+                item := result[i]
+                sym := item.SymbolAfterDot()
+
+                if sym != "" &amp;&amp; g.NonTerminals[sym] </span><span class="cov8" title="1">{
+                        // El simbolo tras el punto es un no-terminal: expandir.
+                        for _, prod := range g.ProductionsFor(sym) </span><span class="cov8" title="1">{
+                                newItem := Item{Prod: prod, DotPos: 0}
+                                if !containsItem(result, newItem) </span><span class="cov8" title="1">{
+                                        reason := fmt.Sprintf("%s aparece después del punto en %s", sym, item.String())
+                                        result = append(result, newItem)
+                                        trace = append(trace, TraceEntry{Item: newItem, Reason: reason})
+                                }</span>
+                        }
+                }
+                <span class="cov8" title="1">i++</span>
+        }
+
+        <span class="cov8" title="1">return result, trace</span>
+}
+</pre>
+		
+		<pre class="file" id="file1" style="display: none">// Package lr0 contiene los algoritmos de construccion de automatas LR(0).
+package lr0
+
+import (
+        "fmt"
+        "strings"
+        "unicode"
+
+        "github.com/jonialen/paso1SLR/grammar"
+)
+
+// Item representa un ítem LR(0): una produccion con un punto (·)
+// que indica el progreso del reconocimiento.
+type Item struct {
+        Prod   grammar.Production
+        DotPos int
+}
+
+// TraceEntry registra un paso en la construccion de la cerradura.
+type TraceEntry struct {
+        Item   Item
+        Reason string
+}
+
+// SymbolAfterDot retorna el simbolo que sigue al punto.
+// Retorna "" si el item es completo.
+func (it Item) SymbolAfterDot() string <span class="cov8" title="1">{
+        if it.IsComplete() </span><span class="cov8" title="1">{
+                return ""
+        }</span>
+        <span class="cov8" title="1">return it.Prod.Body[it.DotPos]</span>
+}
+
+// IsComplete retorna true cuando el punto ya paso todos los simbolos
+// del cuerpo de la produccion.
+func (it Item) IsComplete() bool <span class="cov8" title="1">{
+        return it.DotPos &gt;= len(it.Prod.Body)
+}</span>
+
+// Equal compara dos items elemento por elemento.
+func (it Item) Equal(other Item) bool <span class="cov8" title="1">{
+        if it.Prod.Head != other.Prod.Head </span><span class="cov8" title="1">{
+                return false
+        }</span>
+        <span class="cov8" title="1">if len(it.Prod.Body) != len(other.Prod.Body) </span><span class="cov8" title="1">{
+                return false
+        }</span>
+        <span class="cov8" title="1">for i, sym := range it.Prod.Body </span><span class="cov8" title="1">{
+                if sym != other.Prod.Body[i] </span><span class="cov8" title="1">{
+                        return false
+                }</span>
+        }
+        <span class="cov8" title="1">return it.DotPos == other.DotPos</span>
+}
+
+// String retorna la representacion legible del item usando · (U+00B7).
+// Ejemplos:
+//
+//        "S' -&gt; · S"        (DotPos=0)
+//        "S -&gt; S · S +"     (DotPos=1)
+//        "S -&gt; S S + ·"     (completo)
+//        "S -&gt; ·"           (epsilon completo)
+func (it Item) String() string <span class="cov8" title="1">{
+        var sb strings.Builder
+        sb.WriteString(it.Prod.Head)
+        sb.WriteString(" -&gt; ")
+
+        for i, sym := range it.Prod.Body </span><span class="cov8" title="1">{
+                if i == it.DotPos </span><span class="cov8" title="1">{
+                        sb.WriteString("· ")
+                }</span>
+                <span class="cov8" title="1">sb.WriteString(sym)
+                sb.WriteString(" ")</span>
+        }
+
+        // Punto al final si esta completo.
+        <span class="cov8" title="1">if it.IsComplete() </span><span class="cov8" title="1">{
+                sb.WriteString("·")
+        }</span>
+
+        <span class="cov8" title="1">return strings.TrimRight(sb.String(), " ")</span>
+}
+
+// containsItem busca un item en un slice usando comparacion element a element.
+func containsItem(set []Item, it Item) bool <span class="cov8" title="1">{
+        for _, s := range set </span><span class="cov8" title="1">{
+                if s.Equal(it) </span><span class="cov8" title="1">{
+                        return true
+                }</span>
+        }
+        <span class="cov8" title="1">return false</span>
+}
+
+// ParseItem parsea una linea de texto en formato "A -&gt; α . β" y retorna el Item.
+// El punto "." indica la posicion del cursor (DotPos).
+// Usa la misma logica de tokenizacion que grammar.tokenize pero incluye ".".
+func ParseItem(line string, g *grammar.Grammar) (Item, error) <span class="cov8" title="1">{
+        parts := strings.SplitN(line, "-&gt;", 2)
+        if len(parts) != 2 </span><span class="cov0" title="0">{
+                return Item{}, fmt.Errorf("formato invalido, se esperaba 'A -&gt; ...': %q", line)
+        }</span>
+
+        <span class="cov8" title="1">head := strings.TrimSpace(parts[0])
+        if head == "" </span><span class="cov0" title="0">{
+                return Item{}, fmt.Errorf("la cabeza del item no puede estar vacia")
+        }</span>
+
+        // Tokenizar el cuerpo incluyendo el punto.
+        <span class="cov8" title="1">tokens := tokenizeWithDot(strings.TrimSpace(parts[1]))
+
+        // Encontrar la posicion del punto y removerlo.
+        dotIdx := -1
+        for i, tok := range tokens </span><span class="cov8" title="1">{
+                if tok == "." </span><span class="cov8" title="1">{
+                        dotIdx = i
+                        break</span>
+                }
+        }
+        <span class="cov8" title="1">if dotIdx == -1 </span><span class="cov0" title="0">{
+                return Item{}, fmt.Errorf("no se encontro el punto '.' en: %q", line)
+        }</span>
+
+        // Construir el body sin el punto.
+        <span class="cov8" title="1">body := make([]string, 0, len(tokens)-1)
+        for i, tok := range tokens </span><span class="cov8" title="1">{
+                if i != dotIdx </span><span class="cov8" title="1">{
+                        body = append(body, tok)
+                }</span>
+        }
+
+        // Un body con solo "e" (epsilon) queda vacio.
+        <span class="cov8" title="1">if len(body) == 1 &amp;&amp; body[0] == "e" </span><span class="cov0" title="0">{
+                body = []string{}
+        }</span>
+
+        <span class="cov8" title="1">dotPos := dotIdx
+        prod := grammar.Production{Head: head, Body: body}
+        return Item{Prod: prod, DotPos: dotPos}, nil</span>
+}
+
+// tokenizeWithDot es como grammar.tokenize pero incluye "." como token valido.
+// Cada caracter que no sea espacio es su propio token, EXCEPTO letra mayuscula
+// seguida de prima (') que se agrupa como S'.
+func tokenizeWithDot(s string) []string <span class="cov8" title="1">{
+        var tokens []string
+        runes := []rune(s)
+        i := 0
+
+        for i &lt; len(runes) </span><span class="cov8" title="1">{
+                if unicode.IsSpace(runes[i]) </span><span class="cov8" title="1">{
+                        i++
+                        continue</span>
+                }
+
+                // Letra mayuscula seguida de ' → agrupar como S'.
+                <span class="cov8" title="1">if unicode.IsUpper(runes[i]) &amp;&amp; i+1 &lt; len(runes) &amp;&amp; runes[i+1] == '\'' </span><span class="cov0" title="0">{
+                        tokens = append(tokens, string(runes[i:i+2]))
+                        i += 2
+                        continue</span>
+                }
+
+                // Cualquier otro caracter es token individual (incluye '.').
+                <span class="cov8" title="1">tokens = append(tokens, string(runes[i]))
+                i++</span>
+        }
+
+        <span class="cov8" title="1">return tokens</span>
+}
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>
